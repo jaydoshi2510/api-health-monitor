@@ -1,0 +1,1 @@
+{"endpoints":[{"expected_status":200,"name":"Example site","timeout":10,"url":"https://example.com"},{"expected_status":200,"name":"GitHub API","timeout":10,"url":"https://api.github.com"},{"expected_status":200,"name":"Python.org","timeout":10,"url":"https://www.python.org"}]}
