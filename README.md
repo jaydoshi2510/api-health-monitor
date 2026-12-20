@@ -1,6 +1,6 @@
 # API Health Monitor
 
-A Python tool that checks HTTP endpoints from a config file, logs uptime and latency to SQLite, and produces summary reports — a small, dependency-free version of the monitoring application-support teams rely on to catch outages before users do.
+A Python tool that checks HTTP endpoints from a config file, logs uptime and latency to SQLite, and produces summary reports, a small, dependency-free version of the monitoring application-support teams rely on to catch outages before users do.
 
 ## The problem
 
@@ -8,14 +8,14 @@ When an application or API goes down, the support team usually hears about it fr
 
 ## Features
 
-- **Config-driven checks** — define endpoints, expected status codes, and timeouts in JSON
-- **Latency measurement** — every check records response time in milliseconds
-- **Clear failure modes** — distinguishes HTTP error responses (500, 503…) from connection failures (DNS, timeout, refused)
-- **SQLite history** — all results persisted for trend analysis
-- **Uptime reporting** — per-endpoint check count, uptime %, and average latency
-- **CSV export** — for spreadsheets or further analysis
-- **Repeat mode** — run checks on an interval for continuous monitoring
-- **Exit codes** — returns non-zero when any endpoint is down, so it drops into cron/CI cleanly
+- **Config-driven checks**, define endpoints, expected status codes, and timeouts in JSON
+- **Latency measurement**, every check records response time in milliseconds
+- **Clear failure modes**, distinguishes HTTP error responses (500, 503…) from connection failures (DNS, timeout, refused)
+- **SQLite history**, all results persisted for trend analysis
+- **Uptime reporting**, per-endpoint check count, uptime %, and average latency
+- **CSV export**, for spreadsheets or further analysis
+- **Repeat mode**, run checks on an interval for continuous monitoring
+- **Exit codes**, returns non-zero when any endpoint is down, so it drops into cron/CI cleanly
 
 ## Tech
 
@@ -80,7 +80,7 @@ Example `config.json`:
 python3 -m unittest discover -s tests -v
 ```
 
-7 tests using mocked HTTP responses (`unittest.mock`) — no network needed — covering healthy endpoints, unexpected status codes, HTTP errors, connection failures, uptime/latency aggregation, CSV export, and config validation.
+7 tests using mocked HTTP responses (`unittest.mock`), no network needed, covering healthy endpoints, unexpected status codes, HTTP errors, connection failures, uptime/latency aggregation, CSV export, and config validation.
 
 ## Project structure
 
