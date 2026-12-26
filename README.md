@@ -10,7 +10,8 @@ When an application or API goes down, the support team usually hears about it fr
 
 - **Config-driven checks**, define endpoints, expected status codes, and timeouts in JSON
 - **Latency measurement**, every check records response time in milliseconds
-- **Clear failure modes**, distinguishes HTTP error responses (500, 503…) from connection failures (DNS, timeout, refused)
+- **Clear failure modes**, distinguishes HTTP error responses (500, 503) from connection failures (DNS, timeout, refused)
+- **Response-body checks**, optional `expected_text` per endpoint, so a 200 from a maintenance page still counts as down when the real content is missing
 - **SQLite history**, all results persisted for trend analysis
 - **Uptime reporting**, per-endpoint check count, uptime %, and average latency
 - **CSV export**, for spreadsheets or further analysis
@@ -68,7 +69,7 @@ Example `config.json`:
 ```json
 {
   "endpoints": [
-    {"name": "Example site", "url": "https://example.com", "expected_status": 200, "timeout": 10},
+    {"name": "Example site", "url": "https://example.com", "expected_status": 200, "timeout": 10, "expected_text": "Example Domain"},
     {"name": "GitHub API", "url": "https://api.github.com", "expected_status": 200, "timeout": 10}
   ]
 }
@@ -80,7 +81,7 @@ Example `config.json`:
 python3 -m unittest discover -s tests -v
 ```
 
-7 tests using mocked HTTP responses (`unittest.mock`), no network needed, covering healthy endpoints, unexpected status codes, HTTP errors, connection failures, uptime/latency aggregation, CSV export, and config validation.
+10 tests using mocked HTTP responses (`unittest.mock`), no network needed, covering healthy endpoints, unexpected status codes, HTTP errors, connection failures, response-body `expected_text` checks, uptime/latency aggregation, CSV export, and config validation.
 
 ## Project structure
 
@@ -105,7 +106,6 @@ tests/
 ## Future improvements
 
 - Alerting on state change (email/webhook when an endpoint goes down or recovers)
-- Response-body assertions (check for expected text/JSON fields, not just status)
 - Charts from the SQLite history
 
 ## License
