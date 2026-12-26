@@ -9,9 +9,10 @@ from health_monitor.cli import load_config
 from health_monitor.store import ResultStore
 
 
-def fake_opener(status=200):
+def fake_opener(status=200, body=b""):
     response = MagicMock()
     response.getcode.return_value = status
+    response.read.return_value = body
     response.__enter__.return_value = response
     response.__exit__.return_value = False
     return MagicMock(return_value=response)
@@ -34,6 +35,20 @@ class CheckerTests(unittest.TestCase):
         result = check_endpoint("ex", "https://example.com", opener=opener)
         self.assertFalse(result.ok)
         self.assertEqual(result.status_code, 500)
+
+    def test_expected_text_present_is_up(self):
+        result = check_endpoint("ex", "https://example.com",
+                                opener=fake_opener(200, b"<title>Example</title>"),
+                                expected_text="Example")
+        self.assertTrue(result.ok)
+
+    def test_expected_text_missing_is_down_even_with_200(self):
+        result = check_endpoint("ex", "https://example.com",
+                                opener=fake_opener(200, b"maintenance page"),
+                                expected_text="Example")
+        self.assertFalse(result.ok)
+        self.assertEqual(result.status_code, 200)
+        self.assertIn("expected text not found", result.error)
 
     def test_connection_error_captured(self):
         def opener(req, timeout=None):
@@ -74,6 +89,14 @@ class ConfigTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             bad = Path(tmp) / "bad.json"
             bad.write_text('{"endpoints": [{"name": "x"}]}')
+            with self.assertRaises(ValueError):
+                load_config(str(bad))
+
+    def test_load_config_rejects_non_string_expected_text(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / "bad.json"
+            bad.write_text('{"endpoints": [{"name": "x", "url": "https://x",'
+                           ' "expected_text": 42}]}')
             with self.assertRaises(ValueError):
                 load_config(str(bad))
 
