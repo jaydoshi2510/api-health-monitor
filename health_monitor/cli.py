@@ -17,6 +17,8 @@ def load_config(path: str) -> list[dict]:
     for ep in endpoints:
         if "name" not in ep or "url" not in ep:
             raise ValueError(f"Endpoint missing name/url: {ep!r}")
+        if "expected_text" in ep and not isinstance(ep["expected_text"], str):
+            raise ValueError(f"expected_text must be a string: {ep!r}")
     return endpoints
 
 
@@ -25,7 +27,8 @@ def run_once(endpoints: list[dict], store: ResultStore) -> int:
     for ep in endpoints:
         result = check_endpoint(ep["name"], ep["url"],
                                 timeout=ep.get("timeout", 10),
-                                expected_status=ep.get("expected_status", 200))
+                                expected_status=ep.get("expected_status", 200),
+                                expected_text=ep.get("expected_text"))
         store.record(result)
         state = "UP  " if result.ok else "DOWN"
         detail = (f"{result.status_code} in {result.latency_ms} ms" if result.ok
